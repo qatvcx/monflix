@@ -1,11 +1,31 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function MovieCard({ movie, onEdit, onDelete }) {
   const [posterFailed, setPosterFailed] = useState(false);
+  const navigate = useNavigate();
   const showPoster = movie.posterURL && !posterFailed;
 
+  const goToDetails = () => navigate(`/movie/${movie.id}`);
+
+  const handleKeyDown = (e) => {
+    // Enter or Space on the focused card opens the details page
+    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      goToDetails();
+    }
+  };
+
   return (
-    <article className="card">
+    <article
+      className="card"
+      onClick={goToDetails}
+      onKeyDown={handleKeyDown}
+      role="link"
+      tabIndex={0}
+      aria-label={`View details and trailer for ${movie.title}`}
+      style={{ cursor: "pointer" }}
+    >
       <div className="card-poster">
         {showPoster ? (
           <img
@@ -29,10 +49,22 @@ function MovieCard({ movie, onEdit, onDelete }) {
       </div>
 
       <div className="card-actions">
-        <button className="btn btn-ghost" onClick={() => onEdit(movie)}>
+        <button
+          className="btn btn-ghost"
+          onClick={(e) => {
+            e.stopPropagation(); // don't open details when editing
+            onEdit(movie);
+          }}
+        >
           Edit
         </button>
-        <button className="btn btn-danger" onClick={() => onDelete(movie.id)}>
+        <button
+          className="btn btn-danger"
+          onClick={(e) => {
+            e.stopPropagation(); // don't open details when deleting
+            onDelete(movie.id);
+          }}
+        >
           Delete
         </button>
       </div>

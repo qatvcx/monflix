@@ -107,7 +107,6 @@ textarea:focus-visible {
 /* ---------- Filter (pill bar) ---------- */
 .filter {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
   gap: 14px;
   padding: 12px 14px;

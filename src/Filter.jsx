@@ -4,7 +4,6 @@ function Filter({ title, rating, onTitleChange, onRatingChange, onReset }) {
   return (
     <div className="filter">
       <label className="field">
-        <span>Title</span>
         <input
           type="search"
           placeholder="Search by title"
@@ -26,7 +25,7 @@ function Filter({ title, rating, onTitleChange, onRatingChange, onReset }) {
       </label>
 
       <button
-        className="btn btn-ghost"
+        className="btn btn-ghost btn-sm filter-reset  "
         onClick={onReset}
         disabled={!isActive}
       >

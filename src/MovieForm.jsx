@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 
-const EMPTY_FORM = { title: "", description: "", posterURL: "", rating: "" };
+
+const EMPTY_FORM = { title: "", description: "", posterURL: "", trailerURL: "", rating: "" };
 
 function MovieForm({ movieToEdit, onSubmit, onCancel }) {
   const [form, setForm] = useState(EMPTY_FORM);
@@ -12,8 +13,9 @@ function MovieForm({ movieToEdit, onSubmit, onCancel }) {
     if (movieToEdit) {
       setForm({
         title: movieToEdit.title,
-        description: movieToEdit.description,
+        description: movieToEdit.description || "",
         posterURL: movieToEdit.posterURL,
+        trailerURL: movieToEdit.trailerURL || "",
         rating: String(movieToEdit.rating),
       });
     } else {
@@ -102,6 +104,7 @@ function MovieForm({ movieToEdit, onSubmit, onCancel }) {
         <label className="field">
           <span>Rating (0–10)</span>
           <input
+          
             name="rating"
             type="number"
             min="0"

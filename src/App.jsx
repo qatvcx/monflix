@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import Filter from "./Filter";
+import { Routes, Route } from "react-router-dom";
+import Navbar from "./navbar";
 import MovieList from "./MovieList";
 import MovieForm from "./MovieForm";
+import MovieDetails from "./moviedetails";
 import "./App.css";
 
 const STORAGE_KEY = "movies";
@@ -14,6 +16,7 @@ const SAMPLE_MOVIES = [
       "A thief who steals secrets through dream-sharing technology is offered a chance to erase his past by planting an idea instead.",
     posterURL: "https://picsum.photos/seed/inception/400/600",
     rating: 8.8,
+    trailerURL: "https://www.youtube.com/embed/YoHD9XEInc0",
   },
   {
     id: 2,
@@ -22,6 +25,7 @@ const SAMPLE_MOVIES = [
       "A girl wanders into a world of spirits and must work in a bathhouse to free her parents and find her way home.",
     posterURL: "https://picsum.photos/seed/spirited/400/600",
     rating: 8.6,
+    trailerURL: "https://www.youtube.com/embed/ByXuk9QqQkk",
   },
   {
     id: 3,
@@ -30,6 +34,7 @@ const SAMPLE_MOVIES = [
       "A legendary concierge and his young lobby boy get tangled in the theft of a priceless painting between the wars.",
     posterURL: "https://picsum.photos/seed/budapest/400/600",
     rating: 8.1,
+    trailerURL: "https://www.youtube.com/embed/1Fg5iWmQjwk",
   },
   {
     id: 4,
@@ -38,6 +43,7 @@ const SAMPLE_MOVIES = [
       "Paddington takes odd jobs to buy a pop-up book for his aunt, then lands in prison for a theft he did not commit.",
     posterURL: "https://picsum.photos/seed/paddington/400/600",
     rating: 7.8,
+    trailerURL: "https://www.youtube.com/embed/52x5qsXMqOE",
   },
 ];
 
@@ -53,7 +59,18 @@ function App() {
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      setMovies(stored ? JSON.parse(stored) : SAMPLE_MOVIES);
+      if (stored) {
+        // Older saved movies have no trailer yet: fill it in from the samples
+        const parsed = JSON.parse(stored).map((m) => {
+          const sample = SAMPLE_MOVIES.find((s) => s.id === m.id);
+          return m.trailerURL === undefined
+            ? { ...m, trailerURL: sample ? sample.trailerURL : "" }
+            : m;
+        });
+        setMovies(parsed);
+      } else {
+        setMovies(SAMPLE_MOVIES);
+      }
     } catch {
       setMovies(SAMPLE_MOVIES);
     }
@@ -117,27 +134,15 @@ function App() {
     return matchesTitle && matchesRating;
   });
 
-  return (
-    <div className="app">
+  // Home page content: NO Navbar, NO Filter, NO Add button in here
+  const home = (
+    <>
       <header className="topbar">
-        <div>
-          <h1>Now Showing</h1>
-          <p className="count">
-            {visibleMovies.length} of {movies.length} movies
-          </p>
-        </div>
-        <button className="btn btn-primary" onClick={openAddForm}>
-          Add movie
-        </button>
+        <h1>Now Showing</h1>
+        <p className="count">
+          {visibleMovies.length} of {movies.length} movies
+        </p>
       </header>
-
-      <Filter
-        title={titleFilter}
-        rating={ratingFilter}
-        onTitleChange={setTitleFilter}
-        onRatingChange={setRatingFilter}
-        onReset={resetFilters}
-      />
 
       <MovieList
         movies={visibleMovies}
@@ -153,6 +158,31 @@ function App() {
           onCancel={closeForm}
         />
       )}
+    </>
+  );
+
+  return (
+    <div className="app">
+      {/* The Navbar appears ONCE, here */}
+      <Navbar
+        title={titleFilter}
+        rating={ratingFilter}
+        onTitleChange={setTitleFilter}
+        onRatingChange={setRatingFilter}
+        onReset={resetFilters}
+        onAddMovie={openAddForm}
+      />
+      <Routes>
+        <Route path="/" element={home} />
+        <Route
+          path="/movie/:id"
+          element={<MovieDetails movies={movies} loaded={loaded} />}
+        />
+        <Route
+          path="*"
+          element={<MovieDetails movies={movies} loaded={loaded} />}
+        />
+      </Routes>
     </div>
   );
 }
